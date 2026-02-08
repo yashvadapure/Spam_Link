@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Valentine 💖</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f6dfe5;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Floating hearts background */
+.bg-heart {
+  position: absolute;
+  font-size: 22px;
+  opacity: 0.25;
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(100vh); }
+  to { transform: translateY(-10vh); }
+}
+
+.wrapper {
+  width: 360px;
+  max-width: 95vw;
+  text-align: center;
+}
+
+.preview {
+  color: #e6528b;
+  font-weight: 700;
+  margin-bottom: 14px;
+  font-size: 22px;
+}
+
+.card {
+  background: #f3f3f3;
+  border-radius: 26px;
+  padding: 28px 20px 32px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.emoji {
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+
+.question {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 26px;
+  color: #222;
+}
+
+.buttons {
+  position: relative;
+  height: 120px;
+}
+
+button {
+  border: none;
+  border-radius: 18px;
+  padding: 16px 26px;
+  font-size: 18px;
+  cursor: pointer;
+  position: absolute;
+  transition: all 0.25s ease;
+}
+
+#yesBtn {
+  background: #e74b77;
+  color: white;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  box-shadow: 0 10px 18px rgba(231,75,119,0.35);
+}
+
+#yesBtn:hover {
+  transform: translateX(-50%) scale(1.05);
+}
+
+#noBtn {
+  background: #e5e5e5;
+  color: #333;
+  width: 120px;
+  bottom: 0;
+  left: 20px;
+}
+
+.tease {
+  margin-top: 14px;
+  color: #e07aa0;
+  font-style: italic;
+  font-size: 16px;
+  min-height: 22px;
+}
+
+.result {
+  display: none;
+  animation: fadeIn 0.6s ease forwards;
+}
+
+.result h2 {
+  color: #e6528b;
+  margin-bottom: 6px;
+}
+
+.result img {
+  width: 100%;
+  border-radius: 16px;
+  margin-top: 10px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+  <div class="preview">Preview</div>
+
+  <div class="card">
+
+    <!-- Question Screen -->
+    <div id="questionScreen">
+      <div class="emoji">🐻💗</div>
+
+      <!-- You can edit the name here -->
+      <div class="question">Will you be my valentine?</div>
+
+      <div class="buttons">
+        <button id="yesBtn">Yes 💖</button>
+        <button id="noBtn">No 🙈</button>
+      </div>
+
+      <div class="tease" id="tease"></div>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="result" id="resultScreen">
+      <h2>It's a date then! 💕</h2>
+      <div>Knew you'd say yes 😌</div>
+      <div style="margin-top:8px; font-weight:600;">
+        I love you too ❤️
+      </div>
+
+      <img src="https://media.giphy.com/media/CKD3WF1bowAFhyiJzk/giphy.gif" alt="celebration">
+    </div>
+
+  </div>
+</div>
+
+<script>
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const tease = document.getElementById('tease');
+const questionScreen = document.getElementById('questionScreen');
+const resultScreen = document.getElementById('resultScreen');
+
+const teaseLines = [
+  '"No" seems a bit shy',
+  'Haha, nice try!',
+  "You can't escape love!",
+  'Just say Yes already!'
+];
+
+let teaseIndex = 0;
+let noScale = 1;
+
+/* Shrinking No button */
+function moveNoButton() {
+  const parent = noBtn.parentElement.getBoundingClientRect();
+  const maxX = parent.width - noBtn.offsetWidth;
+  const maxY = parent.height - noBtn.offsetHeight;
+
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+
+  noScale -= 0.15;
+
+  if (noScale <= 0.2) {
+    noBtn.style.display = 'none';
+    tease.textContent = "Fine… I give up 😆";
+    return;
+  }
+
+  noBtn.style.transform = `scale(${noScale})`;
+
+  tease.textContent = teaseLines[teaseIndex % teaseLines.length];
+  teaseIndex++;
+}
+
+noBtn.addEventListener('mouseenter', moveNoButton);
+noBtn.addEventListener('click', moveNoButton);
+
+/* Yes button click */
+yesBtn.addEventListener('click', () => {
+  questionScreen.style.display = 'none';
+  resultScreen.style.display = 'block';
+});
+
+/* Floating hearts generator */
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'bg-heart';
+  h.textContent = '💗';
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.animationDuration = (5 + Math.random() * 5) + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 10000);
+}
+
+setInterval(spawnHeart, 800);
+</script>
+
+</body>
+</html>
